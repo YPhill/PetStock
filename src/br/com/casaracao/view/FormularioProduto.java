@@ -84,6 +84,8 @@ public class FormularioProduto extends javax.swing.JFrame {
         cbbFornecedor = new javax.swing.JComboBox<>();
         btnVoltar = new javax.swing.JButton();
         btnSalvar1 = new javax.swing.JButton();
+        lblRestricaoData = new javax.swing.JLabel();
+        lblRestricaoPreco = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setPreferredSize(new java.awt.Dimension(434, 548));
@@ -120,50 +122,59 @@ public class FormularioProduto extends javax.swing.JFrame {
             }
         });
 
+        lblRestricaoData.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
+        lblRestricaoData.setForeground(new java.awt.Color(102, 102, 102));
+        lblRestricaoData.setText("Formato dd/mm/aaaa.");
+
+        lblRestricaoPreco.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
+        lblRestricaoPreco.setForeground(new java.awt.Color(102, 102, 102));
+        lblRestricaoPreco.setText("Apenas números (ex: 10.50)");
+
         javax.swing.GroupLayout PainelGeralLayout = new javax.swing.GroupLayout(PainelGeral);
         PainelGeral.setLayout(PainelGeralLayout);
         PainelGeralLayout.setHorizontalGroup(
             PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(PainelGeralLayout.createSequentialGroup()
-                .addGap(75, 75, 75)
+                .addGap(79, 79, 79)
                 .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PainelGeralLayout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblValidade1, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(cbbFornecedor, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(PainelGeralLayout.createSequentialGroup()
+                        .addComponent(lblNome, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(40, 40, 40)
+                        .addComponent(txtNome))
+                    .addGroup(PainelGeralLayout.createSequentialGroup()
+                        .addComponent(lblValidade, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
                         .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(PainelGeralLayout.createSequentialGroup()
-                                .addComponent(lblCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(txtCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addGroup(PainelGeralLayout.createSequentialGroup()
-                                    .addComponent(lblPreço, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                    .addComponent(txtPreço, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PainelGeralLayout.createSequentialGroup()
-                                    .addComponent(lblMarca, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                    .addComponent(txtMarca, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addGap(82, 82, 82))
+                                .addGap(6, 6, 6)
+                                .addComponent(lblRestricaoData, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addComponent(txtValidade)))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PainelGeralLayout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnVoltar)
+                        .addGap(190, 190, 190))
+                    .addGroup(PainelGeralLayout.createSequentialGroup()
+                        .addComponent(lblMarca, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(txtMarca))
+                    .addGroup(PainelGeralLayout.createSequentialGroup()
                         .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                .addGroup(PainelGeralLayout.createSequentialGroup()
-                                    .addComponent(lblValidade1, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGap(18, 18, 18)
-                                    .addComponent(cbbFornecedor, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, PainelGeralLayout.createSequentialGroup()
-                                    .addComponent(lblValidade, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGap(18, 18, 18)
-                                    .addComponent(txtValidade))
-                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, PainelGeralLayout.createSequentialGroup()
-                                    .addComponent(lblNome, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGap(44, 44, 44)
-                                    .addComponent(txtNome, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGap(0, 0, Short.MAX_VALUE)))
+                            .addComponent(lblCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblPreço, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(PainelGeralLayout.createSequentialGroup()
-                                .addComponent(btnVoltar)
-                                .addGap(190, 190, 190)))
-                        .addGap(75, 75, 75))))
+                                .addGap(6, 6, 6)
+                                .addComponent(lblRestricaoPreco, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addComponent(txtCategoria)
+                            .addComponent(txtPreço))))
+                .addGap(75, 75, 75))
             .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PainelGeralLayout.createSequentialGroup()
                     .addContainerGap(311, Short.MAX_VALUE)
@@ -181,23 +192,27 @@ public class FormularioProduto extends javax.swing.JFrame {
                 .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblCategoria)
                     .addComponent(txtCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(26, 26, 26)
+                .addGap(18, 18, 18)
                 .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblPreço)
                     .addComponent(txtPreço, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(26, 26, 26)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblRestricaoPreco, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
                 .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblMarca)
-                    .addComponent(txtMarca, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtMarca, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblMarca))
                 .addGap(29, 29, 29)
                 .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblValidade)
                     .addComponent(txtValidade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(25, 25, 25)
+                .addGap(3, 3, 3)
+                .addComponent(lblRestricaoData, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblValidade1)
                     .addComponent(cbbFornecedor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 128, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 122, Short.MAX_VALUE)
                 .addComponent(btnVoltar)
                 .addGap(30, 30, 30))
             .addGroup(PainelGeralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -236,45 +251,75 @@ public class FormularioProduto extends javax.swing.JFrame {
 
     private void btnSalvar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalvar1ActionPerformed
         try {
+            // 1. VALIDAÇÃO DE CAMPOS VAZIOS
+            if (txtNome.getText().trim().isEmpty() || txtPreço.getText().trim().isEmpty()) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Nome e Preço são obrigatórios!");
+                return;
+            }
+
             Produto p = new Produto();
             p.setNome(txtNome.getText());
             p.setCategoria(txtCategoria.getText());
-            p.setPreco(Double.parseDouble(txtPreço.getText().replace(",", ".")));
-            p.setMarca(txtMarca.getText());
 
-            // Tratamento da Data
-            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
-            java.util.Date dataUtil = sdf.parse(txtValidade.getText());
-            p.setValidade(new java.sql.Date(dataUtil.getTime()));
-
-            p.setFornecedor((Fornecedor) cbbFornecedor.getSelectedItem());
-
-            ProdutoDAO dao = new ProdutoDAO();
-
-            // A lógica do UPDATE ou INSERT
-            if (idProdutoEdicao > 0) {
-                p.setIdProduto(idProdutoEdicao);
-                if (dao.atualizar(p)) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Editado com sucesso!");
-                } else {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Erro ao atualizar.");
+            // 2. VALIDAÇÃO DE PREÇO (Evita letras e valores negativos)
+            try {
+                double preco = Double.parseDouble(txtPreço.getText().replace(",", "."));
+                if (preco < 0) {
+                    throw new Exception("Preço não pode ser negativo.");
                 }
-            } else {
-                if (dao.salvar(p)) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Salvo com sucesso!");
-                } else {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Erro ao salvar.");
-                }
+                p.setPreco(preco);
+            } catch (NumberFormatException e) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Preço inválido! Use apenas números (ex: 10.50).");
+                return;
             }
 
-            // Garante a navegação correta e fecha apenas o formulário
-            new TelaProdutos().setVisible(true);
-            this.dispose(); // Fecha apenas a tela de cadastro
+            p.setMarca(txtMarca.getText());
+
+            // 3. VALIDAÇÃO DE DATA (Evita datas inexistentes)
+            try {
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
+                sdf.setLenient(false);
+                java.util.Date dataUtil = sdf.parse(txtValidade.getText());
+                p.setValidade(new java.sql.Date(dataUtil.getTime()));
+            } catch (java.text.ParseException e) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Data inválida! Use o formato dd/mm/aaaa.");
+                return;
+            }
+
+            // 4. VALIDAÇÃO DE FORNECEDOR
+            if (cbbFornecedor.getSelectedItem() == null) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Selecione um fornecedor!");
+                return;
+            }
+            p.setFornecedor((Fornecedor) cbbFornecedor.getSelectedItem());
+
+            // 5. PERSISTÊNCIA (INSERT ou UPDATE)
+            ProdutoDAO dao = new ProdutoDAO();
+            boolean sucesso = false;
+            String mensagem = "";
+
+            if (idProdutoEdicao > 0) {
+                p.setIdProduto(idProdutoEdicao);
+                sucesso = dao.atualizar(p); // Certifique-se de que este método existe no seu DAO
+                mensagem = "Editado com sucesso!";
+            } else {
+                sucesso = dao.salvar(p);
+                mensagem = "Salvo com sucesso!";
+            }
+
+            // 6. FINALIZAÇÃO E NAVEGAÇÃO
+            if (sucesso) {
+                javax.swing.JOptionPane.showMessageDialog(this, mensagem);
+                new TelaProdutos().setVisible(true);
+                this.dispose();
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(this, "Erro ao gravar no banco.");
+            }
 
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Erro: " + e.getMessage());
+            javax.swing.JOptionPane.showMessageDialog(this, "Erro inesperado: " + e.getMessage());
+            e.printStackTrace();
         }
-
     }//GEN-LAST:event_btnSalvar1ActionPerformed
 
     /**
@@ -321,6 +366,8 @@ public class FormularioProduto extends javax.swing.JFrame {
     private javax.swing.JLabel lblMarca;
     private javax.swing.JLabel lblNome;
     private javax.swing.JLabel lblPreço;
+    private javax.swing.JLabel lblRestricaoData;
+    private javax.swing.JLabel lblRestricaoPreco;
     private javax.swing.JLabel lblValidade;
     private javax.swing.JLabel lblValidade1;
     private javax.swing.JTextField txtCategoria;

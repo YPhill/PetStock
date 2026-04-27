@@ -11,8 +11,8 @@ public class ClienteController {
         // --- SUAS RESTRIÇÕES E VERIFICAÇÕES ---
         if (nome.trim().isEmpty()) return "O nome é obrigatório.";
         if (cep.replace("-", "").length() != 8) return "CEP inválido.";
-        if (!email.contains("@") || !email.contains(".")) return "Formato de e-mail inválido.";
-        
+        if (!email.contains("@")) return "Formato de e-mail inválido. Deve conter '@'";
+        if (!email.contains(".")) return "Formato de e-mail inválido. Deve conter '.'";
         // Montagem do objeto (Reaproveitando a estrutura que você mandou)
         Cliente cli = new Cliente();
         cli.setNome(nome);
