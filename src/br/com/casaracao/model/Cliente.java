@@ -5,11 +5,11 @@ public class Cliente {
     private int idCliente;
     private String nome;
     private Endereco endereco; // Objeto Endereco
-    private Contato contato;   // Objeto Contato
+    private ContatoCliente contato;   // Objeto ContatoCliente
 
     public Cliente() {
         this.endereco = new Endereco();
-        this.contato = new Contato();
+        this.contato = new ContatoCliente();
     }
 
     // Getters e Setters
@@ -37,11 +37,11 @@ public class Cliente {
         this.endereco = endereco;
     }
 
-    public Contato getContato() {
+    public ContatoCliente getContato() {
         return contato;
     }
 
-    public void setContato(Contato contato) {
+    public void setContato(ContatoCliente contato) {
         this.contato = contato;
     }
 }

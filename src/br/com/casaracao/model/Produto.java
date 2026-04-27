@@ -1,6 +1,6 @@
 package br.com.casaracao.model;
 
-import java.util.Date;
+import java.sql.Date;
 
 public class Produto {
 
@@ -9,27 +9,11 @@ public class Produto {
     private String categoria;
     private double preco;
     private String marca;
-
-    // Data de validade do produto
     private Date validade;
-
-    // Todo produto pertence a um fornecedor
-    private Fornecedor fornecedor;
+    private Fornecedor fornecedor; // Composição
 
     public Produto() {
-        // Construtor vazio, usado quando o produto for preenchido depois
-    }
-
-    public Produto(int idProduto, String nome, String categoria, double preco,
-                   String marca, Date validade, Fornecedor fornecedor) {
-        // Construtor completo usado ao montar objetos vindos do banco
-        this.idProduto = idProduto;
-        this.nome = nome;
-        this.categoria = categoria;
-        this.preco = preco;
-        this.marca = marca;
-        this.validade = validade;
-        this.fornecedor = fornecedor;
+        this.fornecedor = new Fornecedor();
     }
 
     // Getters e Setters
@@ -87,11 +71,5 @@ public class Produto {
 
     public void setFornecedor(Fornecedor fornecedor) {
         this.fornecedor = fornecedor;
-    }
-
-    @Override
-    public String toString() {
-        // String para exibir o nome do produto no ComboBox
-        return nome;
     }
 }

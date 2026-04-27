@@ -9,6 +9,9 @@ public class TelaClientes extends javax.swing.JFrame {
     public TelaClientes() {
         initComponents();
         atualizarTabela(); // Isso faz a tabela carregar assim que a tela abre!
+
+        // Este comando centraliza a tela na tela do monitor do usuário
+        this.setLocationRelativeTo(null);
     }
 
     public void atualizarTabela() {
@@ -227,17 +230,17 @@ public class TelaClientes extends javax.swing.JFrame {
             return;
         }
 
-        // 1. Pega os dados do cliente selecionado
+        // 1. Pegamos o ID da coluna 0 (ID do Cliente) diretamente da tabela
+        int idClienteSelecionado = Integer.parseInt(tblClientes.getValueAt(linha, 0).toString());
+
+        // 2. Buscamos esse cliente específico no banco (ou na lista, mas usando o ID)
         br.com.casaracao.dao.ClienteDAO dao = new br.com.casaracao.dao.ClienteDAO();
-        java.util.List<br.com.casaracao.model.Cliente> lista = dao.listarTodos();
-        br.com.casaracao.model.Cliente selecionado = lista.get(linha);
+        br.com.casaracao.model.Cliente clienteCompleto = dao.buscarPorId(idClienteSelecionado);
 
-        // 2. Abre o formulário passando os dados
+        // 3. Abre o formulário
         FormularioCliente form = new FormularioCliente();
-        form.prepararEdicao(selecionado);
+        form.prepararEdicao(clienteCompleto);
         form.setVisible(true);
-
-        // 3. Fecha a tela de tabela atual
         this.dispose();
     }//GEN-LAST:event_btnEditarActionPerformed
 
@@ -246,38 +249,37 @@ public class TelaClientes extends javax.swing.JFrame {
     }//GEN-LAST:event_btnVoltarActionPerformed
 
     private void btnExcluir1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluir1ActionPerformed
-        // 1. Verificar se tem alguém selecionado na tabela
-        int linhaSelecionada = tblClientes.getSelectedRow();
+        int linha = tblClientes.getSelectedRow();
+    
+    if (linha == -1) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Selecione um cliente na tabela para excluir!");
+        return;
+    }
 
-        if (linhaSelecionada == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Por favor, selecione um cliente na tabela primeiro.");
-            return;
+    // 1. Pega ID e Nome para a confirmação
+    int idClienteParaExcluir = Integer.parseInt(tblClientes.getValueAt(linha, 0).toString());
+    String nome = tblClientes.getValueAt(linha, 1).toString();
+
+    // 2. Confirmação
+    int resposta = javax.swing.JOptionPane.showConfirmDialog(this, 
+            "Tem certeza que deseja excluir o cliente: " + nome + "?", 
+            "Confirmação", javax.swing.JOptionPane.YES_NO_OPTION);
+
+    if (resposta == javax.swing.JOptionPane.YES_OPTION) {
+        // 3. Busca o cliente completo pelo ID
+        br.com.casaracao.dao.ClienteDAO dao = new br.com.casaracao.dao.ClienteDAO();
+        br.com.casaracao.model.Cliente clienteParaExcluir = dao.buscarPorId(idClienteParaExcluir);
+
+        // 4. Executa a exclusão passando o objeto
+        if (dao.excluirCompleto(clienteParaExcluir)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Cliente excluído com sucesso!");
+            txtPesquisar.setText("");
+            atualizarTabela(); // Recarrega a lista
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Erro ao excluir cliente.");
         }
-
-        // 2. Confirmar a exclusão (Boa prática de usabilidade!)
-        int confirmacao = javax.swing.JOptionPane.showConfirmDialog(this,
-                "Tem certeza que deseja excluir este cliente?", "Confirmar Exclusão",
-                javax.swing.JOptionPane.YES_NO_OPTION);
-
-        if (confirmacao == javax.swing.JOptionPane.YES_OPTION) {
-            // 3. Recuperar o ID e os dados básicos para o DAO saber quem apagar
-            // Dica: Pegamos o ID da coluna 0 e o ID_Endereco que está guardado no seu objeto
-            // Para simplificar, vamos buscar a lista novamente ou usar a que já temos
-            br.com.casaracao.dao.ClienteDAO dao = new br.com.casaracao.dao.ClienteDAO();
-            java.util.List<br.com.casaracao.model.Cliente> lista = dao.listarTodos();
-            br.com.casaracao.model.Cliente clienteSelecionado = lista.get(linhaSelecionada);
-
-            // 4. Chamar o Controller
-            br.com.casaracao.controller.ClienteController controller = new br.com.casaracao.controller.ClienteController();
-            String resposta = controller.excluirCliente(clienteSelecionado);
-
-            if (resposta.equals("OK")) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Cliente removido com sucesso!");
-                atualizarTabela(); // Recarrega a tabela na hora
-            } else {
-                javax.swing.JOptionPane.showMessageDialog(this, "Erro: " + resposta);
-            }
-        }
+    }
+        
     }//GEN-LAST:event_btnExcluir1ActionPerformed
 
     private void txtPesquisarKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPesquisarKeyReleased

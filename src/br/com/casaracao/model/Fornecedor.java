@@ -6,23 +6,8 @@ public class Fornecedor {
     private String nomeFantasia;
     private String cnpj;
     private String contratoSocial;
-
-    // Cada fornecedor possui um endereço
-    private Endereco endereco;
-
-    public Fornecedor() {
-        // Construtor vazio, usado quando os dados forem preenchidos depois
-    }
-
-    public Fornecedor(int idFornecedor, String nomeFantasia, String cnpj,
-                      String contratoSocial, Endereco endereco) {
-        // Construtor completo, usado quando carregamos os dados do banco
-        this.idFornecedor = idFornecedor;
-        this.nomeFantasia = nomeFantasia;
-        this.cnpj = cnpj;
-        this.contratoSocial = contratoSocial;
-        this.endereco = endereco;
-    }
+    private Endereco endereco = new Endereco(); // Novo
+    private ContatoFornecedor contato = new ContatoFornecedor(); // Novo
 
     // Getters e Setters
     public int getIdFornecedor() {
@@ -61,13 +46,12 @@ public class Fornecedor {
         return endereco;
     }
 
-    public void setEndereco(Endereco endereco) {
-        this.endereco = endereco;
+    public ContatoFornecedor getContato() {
+        return contato;
     }
 
     @Override
     public String toString() {
-        // String Usada pelo ComboBox para exibir o nome do fornecedor
-        return nomeFantasia;
+        return this.getNomeFantasia();
     }
 }

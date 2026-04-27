@@ -1,6 +1,6 @@
 package br.com.casaracao.model;
 
-public class Contato {
+public class ContatoCliente {
 
     private int idContato;
     private String telefone;
@@ -10,11 +10,11 @@ public class Contato {
     // Guardando o ID do cliente que o contato pertence
     private int idCliente;
 
-    public Contato() {
+    public ContatoCliente() {
         // Construtor vazio, usado quando o contato for preenchido depois
     }
 
-    public Contato(int idContato, String telefone, String celular, String email) {
+    public ContatoCliente(int idContato, String telefone, String celular, String email) {
         // Construtor usado principalmente quando os dados vêm do banco
         this.idContato = idContato;
         this.telefone = telefone;
