@@ -18,7 +18,7 @@ public class TelaClientes extends javax.swing.JFrame {
         br.com.casaracao.dao.ClienteDAO dao = new br.com.casaracao.dao.ClienteDAO();
         java.util.List<br.com.casaracao.model.Cliente> lista = dao.listarTodos();
 
-        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblClientes.getModel();
+        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblEstoque.getModel();
         modelo.setNumRows(0); // Limpa a tabela
 
         for (br.com.casaracao.model.Cliente c : lista) {
@@ -47,7 +47,7 @@ public class TelaClientes extends javax.swing.JFrame {
         lblBuscar = new javax.swing.JLabel();
         txtPesquisar = new javax.swing.JTextField();
         Scroll_tabela = new javax.swing.JScrollPane();
-        tblClientes = new javax.swing.JTable();
+        tblEstoque = new javax.swing.JTable();
         Ações = new javax.swing.JPanel();
         btnCadastrar = new javax.swing.JButton();
         btnEditar = new javax.swing.JButton();
@@ -88,7 +88,7 @@ public class TelaClientes extends javax.swing.JFrame {
             }
         });
 
-        tblClientes.setModel(new javax.swing.table.DefaultTableModel(
+        tblEstoque.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
@@ -96,10 +96,10 @@ public class TelaClientes extends javax.swing.JFrame {
                 "ID", "Nome", "Rua", "Cidade", "Estado", "CEP", "Telefone", "Celular", "E-mail"
             }
         ));
-        tblClientes.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
-        Scroll_tabela.setViewportView(tblClientes);
-        if (tblClientes.getColumnModel().getColumnCount() > 0) {
-            tblClientes.getColumnModel().getColumn(8).setMinWidth(250);
+        tblEstoque.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        Scroll_tabela.setViewportView(tblEstoque);
+        if (tblEstoque.getColumnModel().getColumnCount() > 0) {
+            tblEstoque.getColumnModel().getColumn(8).setMinWidth(250);
         }
 
         btnCadastrar.setText("Cadastrar");
@@ -224,14 +224,14 @@ public class TelaClientes extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-        int linha = tblClientes.getSelectedRow();
+        int linha = tblEstoque.getSelectedRow();
         if (linha == -1) {
             javax.swing.JOptionPane.showMessageDialog(this, "Selecione um cliente!");
             return;
         }
 
         // 1. Pegamos o ID da coluna 0 (ID do Cliente) diretamente da tabela
-        int idClienteSelecionado = Integer.parseInt(tblClientes.getValueAt(linha, 0).toString());
+        int idClienteSelecionado = Integer.parseInt(tblEstoque.getValueAt(linha, 0).toString());
 
         // 2. Buscamos esse cliente específico no banco (ou na lista, mas usando o ID)
         br.com.casaracao.dao.ClienteDAO dao = new br.com.casaracao.dao.ClienteDAO();
@@ -249,7 +249,7 @@ public class TelaClientes extends javax.swing.JFrame {
     }//GEN-LAST:event_btnVoltarActionPerformed
 
     private void btnExcluir1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluir1ActionPerformed
-        int linha = tblClientes.getSelectedRow();
+        int linha = tblEstoque.getSelectedRow();
     
     if (linha == -1) {
         javax.swing.JOptionPane.showMessageDialog(this, "Selecione um cliente na tabela para excluir!");
@@ -257,8 +257,8 @@ public class TelaClientes extends javax.swing.JFrame {
     }
 
     // 1. Pega ID e Nome para a confirmação
-    int idClienteParaExcluir = Integer.parseInt(tblClientes.getValueAt(linha, 0).toString());
-    String nome = tblClientes.getValueAt(linha, 1).toString();
+    int idClienteParaExcluir = Integer.parseInt(tblEstoque.getValueAt(linha, 0).toString());
+    String nome = tblEstoque.getValueAt(linha, 1).toString();
 
     // 2. Confirmação
     int resposta = javax.swing.JOptionPane.showConfirmDialog(this, 
@@ -291,7 +291,7 @@ public class TelaClientes extends javax.swing.JFrame {
         java.util.List<br.com.casaracao.model.Cliente> listaFiltrada = dao.buscarPorNome(nomeDigitado);
 
         // 3. Limpa a tabela e preenche com os novos resultados
-        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblClientes.getModel();
+        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblEstoque.getModel();
         modelo.setNumRows(0);
 
         for (br.com.casaracao.model.Cliente c : listaFiltrada) {
@@ -352,7 +352,7 @@ public class TelaClientes extends javax.swing.JFrame {
     private javax.swing.JButton btnVoltar;
     private javax.swing.JLabel lblBuscar;
     private javax.swing.JLabel lblCadastro;
-    private javax.swing.JTable tblClientes;
+    private javax.swing.JTable tblEstoque;
     private javax.swing.JTextField txtPesquisar;
     // End of variables declaration//GEN-END:variables
 }
