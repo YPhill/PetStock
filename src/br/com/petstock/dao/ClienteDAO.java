@@ -2,183 +2,358 @@ package br.com.petstock.dao;
 
 import br.com.petstock.connection.Conexao;
 import br.com.petstock.model.Cliente;
-import java.sql.*;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class ClienteDAO {
 
+    // Salva endereço, cliente e contato em uma única transação
     public boolean salvarCompleto(Cliente cli) {
+        String sqlEndereco = "INSERT INTO endereco (Rua, Cidade, Estado, CEP) VALUES (?, ?, ?, ?)";
+        String sqlCliente = "INSERT INTO cliente (Nome, ID_Endereco) VALUES (?, ?)";
+        String sqlContato = "INSERT INTO contato_cliente (Telefone, Celular, Email, ID_Cliente) VALUES (?, ?, ?, ?)";
+
         Connection conn = null;
+
         try {
             conn = Conexao.getConexao();
             conn.setAutoCommit(false);
 
-            String sqlEnd = "INSERT INTO endereco (Rua, Cidade, Estado, CEP) VALUES (?,?,?,?)";
-            PreparedStatement psEnd = conn.prepareStatement(sqlEnd, Statement.RETURN_GENERATED_KEYS);
-            psEnd.setString(1, cli.getEndereco().getRua());
-            psEnd.setString(2, cli.getEndereco().getCidade());
-            psEnd.setString(3, cli.getEndereco().getEstado());
-            psEnd.setString(4, cli.getEndereco().getCep());
-            psEnd.executeUpdate();
+            int idEndereco = inserirEndereco(conn, sqlEndereco, cli);
+            int idCliente = inserirCliente(conn, sqlCliente, cli, idEndereco);
 
-            ResultSet rsEnd = psEnd.getGeneratedKeys();
-            int idEnd = rsEnd.next() ? rsEnd.getInt(1) : 0;
-
-            String sqlCli = "INSERT INTO cliente (Nome, ID_Endereco) VALUES (?,?)";
-            PreparedStatement psCli = conn.prepareStatement(sqlCli, Statement.RETURN_GENERATED_KEYS);
-            psCli.setString(1, cli.getNome());
-            psCli.setInt(2, idEnd);
-            psCli.executeUpdate();
-
-            ResultSet rsCli = psCli.getGeneratedKeys();
-            int idCli = rsCli.next() ? rsCli.getInt(1) : 0;
-
-            String sqlCont = "INSERT INTO contato_cliente (Telefone, Celular, Email, ID_Cliente) VALUES (?,?,?,?)";
-            PreparedStatement psCont = conn.prepareStatement(sqlCont);
-            psCont.setString(1, cli.getContato().getTelefone());
-            psCont.setString(2, cli.getContato().getCelular());
-            psCont.setString(3, cli.getContato().getEmail());
-            psCont.setInt(4, idCli);
-            psCont.executeUpdate();
+            inserirContato(conn, sqlContato, cli, idCliente);
 
             conn.commit();
             return true;
+
         } catch (SQLException e) {
-            try {
-                if (conn != null) {
-                    conn.rollback();
-                }
-            } catch (SQLException ex) {
-            }
-            System.out.println("Erro ao salvar: " + e.getMessage());
+            desfazerTransacao(conn);
+            System.out.println("Erro ao salvar cliente: " + e.getMessage());
             return false;
+
+        } finally {
+            fecharConexao(conn);
         }
     }
 
+    // Lista todos os clientes com endereço e contato
     public List<Cliente> listarTodos() {
+        String sql = """
+            SELECT 
+                c.ID_Cliente,
+                c.Nome,
+                e.ID_Endereco,
+                e.Rua,
+                e.Cidade,
+                e.Estado,
+                e.CEP,
+                ct.ID_Contato,
+                ct.Telefone,
+                ct.Celular,
+                ct.Email
+            FROM cliente c
+            INNER JOIN endereco e ON c.ID_Endereco = e.ID_Endereco
+            LEFT JOIN contato_cliente ct ON c.ID_Cliente = ct.ID_Cliente
+        """;
+
         List<Cliente> lista = new ArrayList<>();
-        String sql = "SELECT c.ID_Cliente, c.Nome, e.ID_Endereco, e.Rua, e.Cidade, e.Estado, e.CEP, ct.ID_Contato, ct.Telefone, ct.Celular, ct.Email "
-                + "FROM cliente c "
-                + "INNER JOIN endereco e ON c.ID_Endereco = e.ID_Endereco "
-                + "LEFT JOIN contato_cliente ct ON c.ID_Cliente = ct.ID_Cliente";
 
         try (Connection conn = Conexao.getConexao(); PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
+
             while (rs.next()) {
                 lista.add(mapearCliente(rs));
             }
-        } catch (SQLException ex) {
-            System.out.println("Erro ao listar: " + ex.getMessage());
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao listar clientes: " + e.getMessage());
         }
+
         return lista;
     }
 
-    public boolean excluirCompleto(br.com.petstock.model.Cliente cli) {
-        String sqlCont = "DELETE FROM contato_cliente WHERE ID_Cliente = ?";
-        String sqlCli = "DELETE FROM cliente WHERE ID_Cliente = ?";
-        String sqlEnd = "DELETE FROM endereco WHERE ID_Endereco = ?";
-
-        java.sql.Connection conn = null;
-        try {
-            conn = br.com.petstock.connection.Conexao.getConexao();
-            conn.setAutoCommit(false); // Transação iniciada
-
-            // Exclui na ordem correta: Contato -> Cliente -> Endereço
-            java.sql.PreparedStatement ps1 = conn.prepareStatement(sqlCont);
-            ps1.setInt(1, cli.getIdCliente());
-            ps1.executeUpdate();
-
-            java.sql.PreparedStatement ps2 = conn.prepareStatement(sqlCli);
-            ps2.setInt(1, cli.getIdCliente());
-            ps2.executeUpdate();
-
-            java.sql.PreparedStatement ps3 = conn.prepareStatement(sqlEnd);
-            ps3.setInt(1, cli.getEndereco().getIdEndereco());
-            ps3.executeUpdate();
-
-            conn.commit(); // Salva as alterações
-            return true;
-        } catch (java.sql.SQLException e) {
-            try {
-                if (conn != null) {
-                    conn.rollback();
-                }
-            } catch (java.sql.SQLException ex) {
-            }
-            System.out.println("Erro ao excluir: " + e.getMessage());
-            return false;
-        }
-    }
-
-    public boolean editarCompleto(Cliente cli) {
-        try (Connection conn = Conexao.getConexao()) {
-            conn.setAutoCommit(false);
-            PreparedStatement psEnd = conn.prepareStatement("UPDATE endereco SET Rua=?, Cidade=?, Estado=?, CEP=? WHERE ID_Endereco=?");
-            psEnd.setString(1, cli.getEndereco().getRua());
-            psEnd.setString(2, cli.getEndereco().getCidade());
-            psEnd.setString(3, cli.getEndereco().getEstado());
-            psEnd.setString(4, cli.getEndereco().getCep());
-            psEnd.setInt(5, cli.getEndereco().getIdEndereco());
-            psEnd.executeUpdate();
-
-            conn.prepareStatement("UPDATE cliente SET Nome='" + cli.getNome() + "' WHERE ID_Cliente=" + cli.getIdCliente()).executeUpdate();
-
-            PreparedStatement psCont = conn.prepareStatement("UPDATE contato_cliente SET Telefone=?, Celular=?, Email=? WHERE ID_Cliente=?");
-            psCont.setString(1, cli.getContato().getTelefone());
-            psCont.setString(2, cli.getContato().getCelular());
-            psCont.setString(3, cli.getContato().getEmail());
-            psCont.setInt(4, cli.getIdCliente());
-            psCont.executeUpdate();
-            conn.commit();
-            return true;
-        } catch (SQLException e) {
-            System.out.println("Erro ao editar: " + e.getMessage());
-            return false;
-        }
-    }
-
+    // Busca clientes pelo nome digitado
     public List<Cliente> buscarPorNome(String nomeBusca) {
+        String sql = """
+            SELECT 
+                c.ID_Cliente,
+                c.Nome,
+                e.ID_Endereco,
+                e.Rua,
+                e.Cidade,
+                e.Estado,
+                e.CEP,
+                ct.ID_Contato,
+                ct.Telefone,
+                ct.Celular,
+                ct.Email
+            FROM cliente c
+            INNER JOIN endereco e ON c.ID_Endereco = e.ID_Endereco
+            LEFT JOIN contato_cliente ct ON c.ID_Cliente = ct.ID_Cliente
+            WHERE c.Nome LIKE ?
+        """;
+
         List<Cliente> lista = new ArrayList<>();
-        String sql = "SELECT c.*, e.*, ct.* FROM cliente c INNER JOIN endereco e ON c.ID_Endereco = e.ID_Endereco LEFT JOIN contato_cliente ct ON c.ID_Cliente = ct.ID_Cliente WHERE c.Nome LIKE ?";
+
         try (Connection conn = Conexao.getConexao(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setString(1, "%" + nomeBusca + "%");
-            ResultSet rs = stmt.executeQuery();
-            while (rs.next()) {
-                lista.add(mapearCliente(rs));
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapearCliente(rs));
+                }
             }
-        } catch (SQLException ex) {
-            System.out.println("Erro na busca: " + ex.getMessage());
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao buscar cliente por nome: " + e.getMessage());
         }
+
         return lista;
     }
 
+    // Busca um cliente específico pelo ID
     public Cliente buscarPorId(int id) {
-        String sql = "SELECT c.*, e.*, ct.* FROM cliente c INNER JOIN endereco e ON c.ID_Endereco = e.ID_Endereco LEFT JOIN contato_cliente ct ON c.ID_Cliente = ct.ID_Cliente WHERE c.ID_Cliente = ?";
+        String sql = """
+            SELECT 
+                c.ID_Cliente,
+                c.Nome,
+                e.ID_Endereco,
+                e.Rua,
+                e.Cidade,
+                e.Estado,
+                e.CEP,
+                ct.ID_Contato,
+                ct.Telefone,
+                ct.Celular,
+                ct.Email
+            FROM cliente c
+            INNER JOIN endereco e ON c.ID_Endereco = e.ID_Endereco
+            LEFT JOIN contato_cliente ct ON c.ID_Cliente = ct.ID_Cliente
+            WHERE c.ID_Cliente = ?
+        """;
+
         try (Connection conn = Conexao.getConexao(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setInt(1, id);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return mapearCliente(rs);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapearCliente(rs);
+                }
             }
+
         } catch (SQLException e) {
-            System.out.println("Erro busca ID: " + e.getMessage());
+            System.out.println("Erro ao buscar cliente por ID: " + e.getMessage());
         }
+
         return null;
     }
 
-    // Método auxiliar para evitar repetição de código
+    // Atualiza endereço, cliente e contato
+    public boolean editarCompleto(Cliente cli) {
+        String sqlEndereco = """
+            UPDATE endereco 
+            SET Rua = ?, Cidade = ?, Estado = ?, CEP = ?
+            WHERE ID_Endereco = ?
+        """;
+
+        String sqlCliente = """
+            UPDATE cliente 
+            SET Nome = ?
+            WHERE ID_Cliente = ?
+        """;
+
+        String sqlContato = """
+            UPDATE contato_cliente 
+            SET Telefone = ?, Celular = ?, Email = ?
+            WHERE ID_Cliente = ?
+        """;
+
+        Connection conn = null;
+
+        try {
+            conn = Conexao.getConexao();
+            conn.setAutoCommit(false);
+
+            atualizarEndereco(conn, sqlEndereco, cli);
+            atualizarCliente(conn, sqlCliente, cli);
+            atualizarContato(conn, sqlContato, cli);
+
+            conn.commit();
+            return true;
+
+        } catch (SQLException e) {
+            desfazerTransacao(conn);
+            System.out.println("Erro ao editar cliente: " + e.getMessage());
+            return false;
+
+        } finally {
+            fecharConexao(conn);
+        }
+    }
+
+    // Exclui contato, cliente e endereço na ordem correta
+    public boolean excluirCompleto(Cliente cli) {
+        String sqlContato = "DELETE FROM contato_cliente WHERE ID_Cliente = ?";
+        String sqlCliente = "DELETE FROM cliente WHERE ID_Cliente = ?";
+        String sqlEndereco = "DELETE FROM endereco WHERE ID_Endereco = ?";
+
+        Connection conn = null;
+
+        try {
+            conn = Conexao.getConexao();
+            conn.setAutoCommit(false);
+
+            excluirPorId(conn, sqlContato, cli.getIdCliente());
+            excluirPorId(conn, sqlCliente, cli.getIdCliente());
+            excluirPorId(conn, sqlEndereco, cli.getEndereco().getIdEndereco());
+
+            conn.commit();
+            return true;
+
+        } catch (SQLException e) {
+            desfazerTransacao(conn);
+            System.out.println("Erro ao excluir cliente: " + e.getMessage());
+            return false;
+
+        } finally {
+            fecharConexao(conn);
+        }
+    }
+
+    // Insere o endereço e retorna o ID gerado
+    private int inserirEndereco(Connection conn, String sql, Cliente cli) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, cli.getEndereco().getRua());
+            stmt.setString(2, cli.getEndereco().getCidade());
+            stmt.setString(3, cli.getEndereco().getEstado());
+            stmt.setString(4, cli.getEndereco().getCep());
+
+            stmt.executeUpdate();
+
+            try (ResultSet rs = stmt.getGeneratedKeys()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    // Insere o cliente e retorna o ID gerado
+    private int inserirCliente(Connection conn, String sql, Cliente cli, int idEndereco) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, cli.getNome());
+            stmt.setInt(2, idEndereco);
+
+            stmt.executeUpdate();
+
+            try (ResultSet rs = stmt.getGeneratedKeys()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    // Insere o contato do cliente
+    private void inserirContato(Connection conn, String sql, Cliente cli, int idCliente) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, cli.getContato().getTelefone());
+            stmt.setString(2, cli.getContato().getCelular());
+            stmt.setString(3, cli.getContato().getEmail());
+            stmt.setInt(4, idCliente);
+
+            stmt.executeUpdate();
+        }
+    }
+
+    // Atualiza os dados de endereço
+    private void atualizarEndereco(Connection conn, String sql, Cliente cli) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, cli.getEndereco().getRua());
+            stmt.setString(2, cli.getEndereco().getCidade());
+            stmt.setString(3, cli.getEndereco().getEstado());
+            stmt.setString(4, cli.getEndereco().getCep());
+            stmt.setInt(5, cli.getEndereco().getIdEndereco());
+
+            stmt.executeUpdate();
+        }
+    }
+
+    // Atualiza os dados principais do cliente
+    private void atualizarCliente(Connection conn, String sql, Cliente cli) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, cli.getNome());
+            stmt.setInt(2, cli.getIdCliente());
+
+            stmt.executeUpdate();
+        }
+    }
+
+    // Atualiza os dados de contato
+    private void atualizarContato(Connection conn, String sql, Cliente cli) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, cli.getContato().getTelefone());
+            stmt.setString(2, cli.getContato().getCelular());
+            stmt.setString(3, cli.getContato().getEmail());
+            stmt.setInt(4, cli.getIdCliente());
+
+            stmt.executeUpdate();
+        }
+    }
+
+    // Exclui um registro usando seu ID
+    private void excluirPorId(Connection conn, String sql, int id) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
+        }
+    }
+
+    // Converte o resultado do banco em objeto Cliente
     private Cliente mapearCliente(ResultSet rs) throws SQLException {
         Cliente cli = new Cliente();
+
         cli.setIdCliente(rs.getInt("ID_Cliente"));
         cli.setNome(rs.getString("Nome"));
+
         cli.getEndereco().setIdEndereco(rs.getInt("ID_Endereco"));
         cli.getEndereco().setRua(rs.getString("Rua"));
         cli.getEndereco().setCidade(rs.getString("Cidade"));
         cli.getEndereco().setEstado(rs.getString("Estado"));
         cli.getEndereco().setCep(rs.getString("CEP"));
+
         cli.getContato().setTelefone(rs.getString("Telefone"));
         cli.getContato().setCelular(rs.getString("Celular"));
         cli.getContato().setEmail(rs.getString("Email"));
+
         return cli;
+    }
+
+    // Desfaz a transação em caso de erro
+    private void desfazerTransacao(Connection conn) {
+        if (conn != null) {
+            try {
+                conn.rollback();
+            } catch (SQLException e) {
+                System.out.println("Erro ao desfazer transação: " + e.getMessage());
+            }
+        }
+    }
+
+    // Fecha a conexão e restaura o auto commit
+    private void fecharConexao(Connection conn) {
+        if (conn != null) {
+            try {
+                conn.setAutoCommit(true);
+                conn.close();
+            } catch (SQLException e) {
+                System.out.println("Erro ao fechar conexão: " + e.getMessage());
+            }
+        }
     }
 }

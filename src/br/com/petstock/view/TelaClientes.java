@@ -4,20 +4,28 @@
  */
 package br.com.petstock.view;
 
+import br.com.petstock.dao.ClienteDAO;
+import br.com.petstock.model.Cliente;
+
 import java.awt.Image;
+import java.util.List;
+
 import javax.swing.ImageIcon;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 public class TelaClientes extends javax.swing.JFrame {
+
+    private final ClienteDAO clienteDAO = new ClienteDAO();
 
     public TelaClientes() {
         initComponents();
         atualizarTabela(); // Isso faz a tabela carregar assim que a tela abre!
         ajustarImagemLogo();
-        // Este comando centraliza a tela na tela do monitor do usuário
-        this.setLocationRelativeTo(null);
+        this.setLocationRelativeTo(null); // Este comando centraliza a tela na tela do monitor do usuário
     }
-    
-        private void ajustarImagemLogo() {
+
+    private void ajustarImagemLogo() {
         ImageIcon icon = new ImageIcon(
                 getClass().getResource("/br/com/casaracao/imagens/Cachorro_Logo.png")
         );
@@ -39,27 +47,94 @@ public class TelaClientes extends javax.swing.JFrame {
         lblLogo.setIcon(new ImageIcon(img));
     }
 
+    // Carrega todos os clientes na tabela
     public void atualizarTabela() {
-        br.com.petstock.dao.ClienteDAO dao = new br.com.petstock.dao.ClienteDAO();
-        java.util.List<br.com.petstock.model.Cliente> lista = dao.listarTodos();
+        List<Cliente> lista = clienteDAO.listarTodos();
+        preencherTabela(lista);
+    }
 
-        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblEstoque.getModel();
-        modelo.setNumRows(0); // Limpa a tabela
+    // Preenche a tabela com uma lista de clientes
+    private void preencherTabela(List<Cliente> lista) {
+        DefaultTableModel modelo = (DefaultTableModel) tblEstoque.getModel();
+        modelo.setNumRows(0);
 
-        for (br.com.petstock.model.Cliente c : lista) {
-            // CUIDADO: A ordem aqui deve ser IGUAL à ordem das colunas no Design
+        for (Cliente c : lista) {
             modelo.addRow(new Object[]{
-                c.getIdCliente(), // 1
-                c.getNome(), // 2
-                c.getEndereco().getRua(), // 3
-                c.getEndereco().getCidade(), // 4
-                c.getEndereco().getEstado(), // 5
-                c.getEndereco().getCep(), // 6
-                c.getContato().getTelefone(),// 7
-                c.getContato().getCelular(), // 8
-                c.getContato().getEmail() // 9
+                c.getIdCliente(),
+                c.getNome(),
+                c.getEndereco().getRua(),
+                c.getEndereco().getCidade(),
+                c.getEndereco().getEstado(),
+                c.getEndereco().getCep(),
+                c.getContato().getTelefone(),
+                c.getContato().getCelular(),
+                c.getContato().getEmail()
             });
         }
+    }
+
+    // Abre o formulário para cadastrar novo cliente
+    private void abrirFormularioCadastro() {
+        FormularioCliente form = new FormularioCliente();
+        form.setVisible(true);
+        dispose();
+    }
+
+    // Abre o formulário com os dados do cliente selecionado
+    private void editarCliente() {
+        int linha = tblEstoque.getSelectedRow();
+
+        if (linha == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione um cliente!");
+            return;
+        }
+
+        int idClienteSelecionado = Integer.parseInt(tblEstoque.getValueAt(linha, 0).toString());
+        Cliente clienteCompleto = clienteDAO.buscarPorId(idClienteSelecionado);
+
+        FormularioCliente form = new FormularioCliente();
+        form.prepararEdicao(clienteCompleto);
+        form.setVisible(true);
+
+        dispose();
+    }
+
+    // Exclui o cliente selecionado após confirmação
+    private void excluirCliente() {
+        int linha = tblEstoque.getSelectedRow();
+
+        if (linha == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione um cliente na tabela para excluir!");
+            return;
+        }
+
+        int idClienteParaExcluir = Integer.parseInt(tblEstoque.getValueAt(linha, 0).toString());
+        String nome = tblEstoque.getValueAt(linha, 1).toString();
+
+        int resposta = JOptionPane.showConfirmDialog(
+                this,
+                "Tem certeza que deseja excluir o cliente: " + nome + "?",
+                "Confirmação",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (resposta == JOptionPane.YES_OPTION) {
+            Cliente clienteParaExcluir = clienteDAO.buscarPorId(idClienteParaExcluir);
+
+            if (clienteDAO.excluirCompleto(clienteParaExcluir)) {
+                JOptionPane.showMessageDialog(this, "Cliente excluído com sucesso!");
+                txtPesquisar.setText("");
+                atualizarTabela();
+            } else {
+                JOptionPane.showMessageDialog(this, "Erro ao excluir cliente.");
+            }
+        }
+    }
+
+    private void pesquisarCliente() {
+        String nomeDigitado = txtPesquisar.getText();
+        List<Cliente> listaFiltrada = clienteDAO.buscarPorNome(nomeDigitado);
+        preencherTabela(listaFiltrada);
     }
 
     @SuppressWarnings("unchecked")
@@ -335,94 +410,19 @@ public class TelaClientes extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        // 1. Abre o formulário limpo
-        FormularioCliente form = new FormularioCliente();
-        form.setVisible(true);
-
-        // 2. Fecha a tela de tabela atual (Prático: evita pilhas de janelas)
-        this.dispose();
+        abrirFormularioCadastro();
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-        int linha = tblEstoque.getSelectedRow();
-        if (linha == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Selecione um cliente!");
-            return;
-        }
-
-        // 1. Pegamos o ID da coluna 0 (ID do Cliente) diretamente da tabela
-        int idClienteSelecionado = Integer.parseInt(tblEstoque.getValueAt(linha, 0).toString());
-
-        // 2. Buscamos esse cliente específico no banco (ou na lista, mas usando o ID)
-        br.com.petstock.dao.ClienteDAO dao = new br.com.petstock.dao.ClienteDAO();
-        br.com.petstock.model.Cliente clienteCompleto = dao.buscarPorId(idClienteSelecionado);
-
-        // 3. Abre o formulário
-        FormularioCliente form = new FormularioCliente();
-        form.prepararEdicao(clienteCompleto);
-        form.setVisible(true);
-        this.dispose();
+        editarCliente();
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnExcluir1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluir1ActionPerformed
-        int linha = tblEstoque.getSelectedRow();
-    
-    if (linha == -1) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Selecione um cliente na tabela para excluir!");
-        return;
-    }
-
-    // 1. Pega ID e Nome para a confirmação
-    int idClienteParaExcluir = Integer.parseInt(tblEstoque.getValueAt(linha, 0).toString());
-    String nome = tblEstoque.getValueAt(linha, 1).toString();
-
-    // 2. Confirmação
-    int resposta = javax.swing.JOptionPane.showConfirmDialog(this, 
-            "Tem certeza que deseja excluir o cliente: " + nome + "?", 
-            "Confirmação", javax.swing.JOptionPane.YES_NO_OPTION);
-
-    if (resposta == javax.swing.JOptionPane.YES_OPTION) {
-        // 3. Busca o cliente completo pelo ID
-            br.com.petstock.dao.ClienteDAO dao = new br.com.petstock.dao.ClienteDAO();
-            br.com.petstock.model.Cliente clienteParaExcluir = dao.buscarPorId(idClienteParaExcluir);
-
-        // 4. Executa a exclusão passando o objeto
-        if (dao.excluirCompleto(clienteParaExcluir)) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Cliente excluído com sucesso!");
-            txtPesquisar.setText("");
-            atualizarTabela(); // Recarrega a lista
-        } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "Erro ao excluir cliente.");
-        }
-    }
-        
+        excluirCliente();
     }//GEN-LAST:event_btnExcluir1ActionPerformed
 
     private void txtPesquisarKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPesquisarKeyReleased
-        // 1. Pega o que o usuário está digitando
-        String nomeDigitado = txtPesquisar.getText();
-
-        // 2. Chama o DAO para buscar a lista filtrada
-        br.com.petstock.dao.ClienteDAO dao = new br.com.petstock.dao.ClienteDAO();
-        java.util.List<br.com.petstock.model.Cliente> listaFiltrada = dao.buscarPorNome(nomeDigitado);
-
-        // 3. Limpa a tabela e preenche com os novos resultados
-        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblEstoque.getModel();
-        modelo.setNumRows(0);
-
-        for (br.com.petstock.model.Cliente c : listaFiltrada) {
-            modelo.addRow(new Object[]{
-                c.getIdCliente(), // 1
-                c.getNome(), // 2
-                c.getEndereco().getRua(), // 3
-                c.getEndereco().getCidade(), // 4
-                c.getEndereco().getEstado(), // 5
-                c.getEndereco().getCep(), // 6
-                c.getContato().getTelefone(),// 7
-                c.getContato().getCelular(), // 8
-                c.getContato().getEmail() // 9
-            });
-        }
+        pesquisarCliente();
     }//GEN-LAST:event_txtPesquisarKeyReleased
 
     private void btnMenuPrincipalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMenuPrincipalActionPerformed

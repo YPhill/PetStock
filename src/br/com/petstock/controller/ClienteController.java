@@ -8,7 +8,7 @@ public class ClienteController {
     public String processarCadastro(String nome, String rua, String cidade, String estado, String cep, 
                                    String tel, String cel, String email) {
         
-        // --- SUAS RESTRIÇÕES E VERIFICAÇÕES ---
+        // RESTRIÇÕES E VERIFICAÇÕES 
         if (nome.trim().isEmpty()) return "O nome é obrigatório.";
         if (cep.replace("-", "").length() != 8) return "CEP inválido.";
         if (!email.contains("@")) return "Formato de e-mail inválido. Deve conter '@'";
