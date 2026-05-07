@@ -140,13 +140,14 @@
                       </Group>
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Group type="102" alignment="0" attributes="0">
+                              <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
                               <Component id="btnFinalizar" min="-2" max="-2" attributes="0"/>
-                              <EmptySpace max="-2" attributes="0"/>
+                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
                               <Component id="btnEditarItem" min="-2" max="-2" attributes="0"/>
-                              <EmptySpace min="-2" pref="2" max="-2" attributes="0"/>
+                              <EmptySpace type="unrelated" max="-2" attributes="0"/>
                               <Component id="btnRemover" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="btnVoltar" min="-2" max="-2" attributes="0"/>
+                              <Component id="btnVLimpar" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <Component id="jScrollPane1" min="-2" max="-2" attributes="0"/>
                       </Group>
@@ -163,7 +164,7 @@
                               <Component id="jScrollPane1" min="-2" pref="319" max="-2" attributes="0"/>
                               <EmptySpace min="-2" pref="19" max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="3" attributes="0">
-                                  <Component id="btnVoltar" alignment="3" min="-2" max="-2" attributes="0"/>
+                                  <Component id="btnVLimpar" alignment="3" min="-2" max="-2" attributes="0"/>
                                   <Component id="btnRemover" alignment="3" min="-2" max="-2" attributes="0"/>
                                   <Component id="btnFinalizar" alignment="3" min="-2" max="-2" attributes="0"/>
                                   <Component id="btnEditarItem" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -359,12 +360,12 @@
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemoverActionPerformed"/>
               </Events>
             </Component>
-            <Component class="javax.swing.JButton" name="btnVoltar">
+            <Component class="javax.swing.JButton" name="btnVLimpar">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Cancelar / Voltar"/>
+                <Property name="text" type="java.lang.String" value="Limpar"/>
               </Properties>
               <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnVoltarActionPerformed"/>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnVLimparActionPerformed"/>
               </Events>
             </Component>
             <Component class="javax.swing.JButton" name="btnEditarItem">

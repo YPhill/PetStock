@@ -258,21 +258,30 @@ public class TelaVenda extends javax.swing.JFrame {
     }
 
     private void limparVenda() {
-        carrinho.clear();
-        atualizarTabelaCarrinho();
-        spnQuantidade.setValue(1);
+        int resposta = JOptionPane.showConfirmDialog(
+                this,
+                "Deseja cancelar a venda atual?",
+                "Cancelar venda",
+                JOptionPane.YES_NO_OPTION
+        );
 
-        if (!listaProdutos.isEmpty()) {
-            cmbProduto.setSelectedIndex(0);
-            preencherPrecoProdutoSelecionado();
+        if (resposta == JOptionPane.YES_OPTION) {
+            carrinho.clear();
+            atualizarTabelaCarrinho();
+            spnQuantidade.setValue(1);
+
+            if (!listaProdutos.isEmpty()) {
+                cmbProduto.setSelectedIndex(0);
+                preencherPrecoProdutoSelecionado();
+            }
+
+            if (!listaClientes.isEmpty()) {
+                cmbCliente.setSelectedIndex(0);
+            }
+
+            chkSemCliente.setSelected(false);
+            cmbCliente.setEnabled(true);
         }
-
-        if (!listaClientes.isEmpty()) {
-            cmbCliente.setSelectedIndex(0);
-        }
-
-        chkSemCliente.setSelected(false);
-        cmbCliente.setEnabled(true);
     }
 
     private void configurarVendaSemCliente() {
@@ -307,7 +316,7 @@ public class TelaVenda extends javax.swing.JFrame {
         txtTotal = new javax.swing.JTextField();
         btnFinalizar = new javax.swing.JButton();
         btnRemover = new javax.swing.JButton();
-        btnVoltar = new javax.swing.JButton();
+        btnVLimpar = new javax.swing.JButton();
         btnEditarItem = new javax.swing.JButton();
         lblDataVenda = new javax.swing.JLabel();
         txtDataVenda = new javax.swing.JTextField();
@@ -398,10 +407,10 @@ public class TelaVenda extends javax.swing.JFrame {
             }
         });
 
-        btnVoltar.setText("Cancelar / Voltar");
-        btnVoltar.addActionListener(new java.awt.event.ActionListener() {
+        btnVLimpar.setText("Limpar");
+        btnVLimpar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnVoltarActionPerformed(evt);
+                btnVLimparActionPerformed(evt);
             }
         });
 
@@ -457,13 +466,14 @@ public class TelaVenda extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                 .addGroup(PaineldeBaixoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(PaineldeBaixoLayout.createSequentialGroup()
+                        .addGap(14, 14, 14)
                         .addComponent(btnFinalizar)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnEditarItem)
-                        .addGap(2, 2, 2)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnRemover)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnVoltar))
+                        .addComponent(btnVLimpar))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
@@ -476,7 +486,7 @@ public class TelaVenda extends javax.swing.JFrame {
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 319, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(19, 19, 19)
                         .addGroup(PaineldeBaixoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnVoltar)
+                            .addComponent(btnVLimpar)
                             .addComponent(btnRemover)
                             .addComponent(btnFinalizar)
                             .addComponent(btnEditarItem))
@@ -682,9 +692,9 @@ public class TelaVenda extends javax.swing.JFrame {
         finalizarVenda();
     }//GEN-LAST:event_btnFinalizarActionPerformed
 
-    private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
-        dispose();
-    }//GEN-LAST:event_btnVoltarActionPerformed
+    private void btnVLimparActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVLimparActionPerformed
+        limparVenda();
+    }//GEN-LAST:event_btnVLimparActionPerformed
 
     private void cmbProdutoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbProdutoActionPerformed
         preencherPrecoProdutoSelecionado();
@@ -782,8 +792,8 @@ public class TelaVenda extends javax.swing.JFrame {
     private javax.swing.JButton btnProdutos;
     private javax.swing.JButton btnRelatorioVenda;
     private javax.swing.JButton btnRemover;
+    private javax.swing.JButton btnVLimpar;
     private javax.swing.JButton btnVendas;
-    private javax.swing.JButton btnVoltar;
     private javax.swing.JCheckBox chkSemCliente;
     private javax.swing.JComboBox<String> cmbCliente;
     private javax.swing.JComboBox<String> cmbProduto;
